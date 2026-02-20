@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Software Engineering — A Visual Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Fira+Code:wght@300;400;500&family=Lora:ital,wght@0,400;0,500;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:    #f0ece3;
+  --paper:  #0e100f;
+  --grid:   #1a1d1b;
+  --lime:   #c8f060;
+  --coral:  #ff6b52;
+  --sky:    #6ab4ff;
+  --gold:   #f0c060;
+  --muted:  #6b7068;
+  --card:   #161918;
+  --border: #262a27;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Syne', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+/* ─── Grid background ─── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─── Slides ─── */
+.deck { position: relative; width: 100%; height: 100vh; }
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 56px 64px 80px;
+  opacity: 0;
+  transform: translateY(32px) scale(0.98);
+  transition: opacity .4s ease, transform .4s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+.slide.active {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: all;
+}
+.slide.out {
+  opacity: 0;
+  transform: translateY(-32px) scale(0.98);
+}
+
+/* ─── Labels ─── */
+.slide-cat {
+  font-family: 'Fira Code', monospace;
+  font-size: 10px;
+  letter-spacing: .2em;
+  color: var(--muted);
+  text-transform: uppercase;
+  position: absolute;
+  top: 28px;
+  left: 48px;
+}
+.slide-num {
+  font-family: 'Fira Code', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  position: absolute;
+  top: 28px;
+  right: 48px;
+}
+
+/* ─── Progress ─── */
+#progress {
+  position: fixed;
+  top: 0; left: 0;
+  height: 3px;
+  background: var(--lime);
+  box-shadow: 0 0 10px var(--lime);
+  transition: width .4s ease;
+  z-index: 999;
+}
+
+/* ─── Nav ─── */
+.nav {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 999;
+}
+.nbtn {
+  width: 40px; height: 40px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 15px;
+  font-family: inherit;
+  transition: all .15s;
+  display: flex; align-items: center; justify-content: center;
+}
+.nbtn:hover { border-color: var(--lime); color: var(--lime); }
+.ndots {
+  display: flex;
+  gap: 5px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+.dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--muted);
+  cursor: pointer;
+  transition: all .2s;
+}
+.dot.on { background: var(--lime); transform: scale(1.5); }
+
+.keyhelp {
+  position: fixed;
+  bottom: 28px;
+  right: 48px;
+  font-family: 'Fira Code', monospace;
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: .1em;
+  z-index: 999;
+}
+
+/* ══════════════════════════════════
+   TYPE SYSTEM
+══════════════════════════════════ */
+.overline {
+  font-family: 'Fira Code', monospace;
+  font-size: 10px;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  color: var(--lime);
+  margin-bottom: 16px;
+}
+.hero {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(3rem, 7vw, 6.5rem);
+  font-weight: 800;
+  line-height: .95;
+  letter-spacing: -.02em;
+}
+.hero .hl { color: var(--lime); }
+.hero .hl2 { color: var(--coral); }
+.hero .hl3 { color: var(--sky); }
+.sub {
+  font-family: 'Lora', serif;
+  font-size: 1.05rem;
+  color: var(--muted);
+  line-height: 1.75;
+  max-width: 580px;
+  font-weight: 400;
+}
+.sec-title {
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -.015em;
+}
+.sec-title .hl { color: var(--lime); }
+.sec-title .hl2 { color: var(--coral); }
+.sec-title .hl3 { color: var(--sky); }
+.sec-sub {
+  font-family: 'Lora', serif;
+  font-size: .9rem;
+  color: var(--muted);
+  line-height: 1.65;
+  max-width: 520px;
+  margin-top: 8px;
+}
+.section-hd {
+  display: flex;
+  gap: 28px;
+  align-items: flex-start;
+  width: 100%;
+  max-width: 1000px;
+  margin-bottom: 36px;
+}
+.sec-num {
+  font-size: 5.5rem;
+  font-weight: 800;
+  color: var(--border);
+  line-height: 1;
+  flex-shrink: 0;
+  margin-top: -6px;
+  letter-spacing: -.04em;
+}
+
+/* ══════════════════════════════════
+   COMPONENTS
+══════════════════════════════════ */
+
+/* Cards */
+.grid { display: grid; gap: 14px; width: 100%; max-width: 1000px; }
+.g2 { grid-template-columns: 1fr 1fr; }
+.g3 { grid-template-columns: 1fr 1fr 1fr; }
+.g4 { grid-template-columns: repeat(4,1fr); }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 22px;
+  transition: border-color .2s, transform .2s;
+  position: relative;
+  overflow: hidden;
+}
+.card:hover { border-color: var(--lime); transform: translateY(-2px); }
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px; height: 100%;
+  background: var(--lime);
+  opacity: 0;
+  transition: opacity .2s;
+}
+.card:hover::before { opacity: 1; }
+.ct { font-size: .95rem; font-weight: 700; margin-bottom: 8px; }
+.cb { font-family: 'Lora', serif; font-size: .8rem; color: var(--muted); line-height: 1.6; }
+
+.card.lime { border-color: rgba(200,240,96,.25); background: rgba(200,240,96,.04); }
+.card.lime::before { background: var(--lime); opacity: 1; }
+.card.lime .ct { color: var(--lime); }
+
+.card.coral { border-color: rgba(255,107,82,.25); background: rgba(255,107,82,.04); }
+.card.coral::before { background: var(--coral); opacity: 1; }
+.card.coral .ct { color: var(--coral); }
+
+.card.sky { border-color: rgba(106,180,255,.25); background: rgba(106,180,255,.04); }
+.card.sky::before { background: var(--sky); opacity: 1; }
+.card.sky .ct { color: var(--sky); }
+
+.card.gold { border-color: rgba(240,192,96,.25); background: rgba(240,192,96,.04); }
+.card.gold::before { background: var(--gold); opacity: 1; }
+.card.gold .ct { color: var(--gold); }
+
+/* Filled accent card */
+.card.filled-lime { background: var(--lime); border-color: var(--lime); }
+.card.filled-lime .ct, .card.filled-lime .cb { color: var(--paper); }
+.card.filled-lime::before { display: none; }
+.card.filled-lime:hover { transform: translateY(-2px); }
+
+/* Code block */
+.code {
+  background: #080a09;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 22px 26px;
+  font-family: 'Fira Code', monospace;
+  font-size: .78rem;
+  line-height: 1.85;
+  width: 100%; max-width: 960px;
+  color: var(--muted);
+}
+.code .kw { color: var(--sky); }
+.code .fn { color: var(--lime); }
+.code .st { color: var(--gold); }
+.code .cm { color: #3a3e3a; }
+.code .tp { color: var(--coral); }
+.code .nm { color: #c8c0b8; }
+
+/* Horizontal steps */
+.hsteps { display: flex; width: 100%; max-width: 1000px; }
+.hstep { flex: 1; padding-right: 20px; position: relative; }
+.hstep::after {
+  content: '';
+  position: absolute;
+  top: 14px; right: 0;
+  width: calc(100% - 32px); height: 1px;
+  background: var(--border);
+  margin-left: 32px;
+}
+.hstep:last-child::after { display: none; }
+.hstep-dot {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--paper);
+  font-size: .7rem;
+  font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 12px;
+  position: relative; z-index: 1;
+}
+.hstep-title { font-size: .85rem; font-weight: 700; margin-bottom: 6px; }
+.hstep-desc { font-family: 'Lora', serif; font-size: .75rem; color: var(--muted); line-height: 1.55; }
+
+/* Timeline */
+.tl { display: flex; flex-direction: column; gap: 0; width: 100%; max-width: 860px; }
+.tl-row { display: flex; gap: 20px; }
+.tl-spine { display: flex; flex-direction: column; align-items: center; }
+.tl-node {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--lime); flex-shrink: 0;
+  box-shadow: 0 0 8px var(--lime);
+}
+.tl-wire { width: 1px; flex: 1; background: var(--border); min-height: 24px; }
+.tl-body { padding-bottom: 24px; }
+.tl-tag { font-family: 'Fira Code', monospace; font-size: 9px; color: var(--lime); letter-spacing: .15em; margin-bottom: 3px; }
+.tl-title { font-size: .9rem; font-weight: 700; margin-bottom: 3px; }
+.tl-desc { font-family: 'Lora', serif; font-size: .78rem; color: var(--muted); line-height: 1.55; }
+
+/* Table */
+.tbl { width: 100%; max-width: 960px; border-collapse: collapse; }
+.tbl th {
+  font-family: 'Fira Code', monospace;
+  font-size: .7rem; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--muted);
+  text-align: left;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.tbl td {
+  padding: 12px 18px;
+  font-size: .82rem;
+  border-bottom: 1px solid var(--border);
+  line-height: 1.5;
+}
+.tbl tr:last-child td { border: none; }
+.tbl tr:hover td { background: rgba(255,255,255,.02); }
+.tbl .th { font-weight: 700; color: var(--sky); }
+
+/* Quote */
+.quote {
+  border-left: 3px solid var(--lime);
+  padding: 20px 28px;
+  background: var(--card);
+  border-radius: 0 10px 10px 0;
+  max-width: 820px;
+}
+.quote p {
+  font-family: 'Lora', serif;
+  font-size: 1.35rem;
+  font-style: italic;
+  line-height: 1.45;
+  margin-bottom: 10px;
+}
+.quote cite { font-family: 'Fira Code', monospace; font-size: .72rem; color: var(--muted); letter-spacing: .08em; }
+
+/* Pill tags */
+.pills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 860px; }
+.pill {
+  padding: 8px 16px; border-radius: 100px;
+  border: 1px solid var(--border);
+  font-size: .78rem;
+  font-weight: 600;
+  background: var(--card);
+  cursor: default;
+  transition: all .15s;
+}
+.pill:hover { border-color: var(--lime); color: var(--lime); }
+
+/* Two-col */
+.twoc { display: flex; gap: 40px; width: 100%; max-width: 1000px; align-items: flex-start; }
+.tc { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+
+/* Badge */
+.badge {
+  display: inline-block;
+  font-family: 'Fira Code', monospace;
+  font-size: 9px; letter-spacing: .1em;
+  padding: 3px 9px; border-radius: 100px;
+  text-transform: uppercase;
+}
+.bl { border: 1px solid var(--lime); color: var(--lime); }
+.bc { border: 1px solid var(--coral); color: var(--coral); }
+.bs { border: 1px solid var(--sky); color: var(--sky); }
+.bg { border: 1px solid var(--gold); color: var(--gold); }
+
+/* Stat */
+.stat { text-align: center; }
+.sn { font-size: 4rem; font-weight: 800; color: var(--lime); line-height: 1; letter-spacing: -.03em; }
+.sl { font-family: 'Lora', serif; font-size: .8rem; color: var(--muted); margin-top: 6px; }
+
+/* Divider */
+.div { width: 40px; height: 2px; background: var(--lime); margin: 14px 0 22px; }
+
+/* Pyramid layers */
+.pyramid { display: flex; flex-direction: column; gap: 8px; align-items: center; width: 100%; max-width: 820px; }
+.pyr-row {
+  display: flex; align-items: center; gap: 16px;
+  border-radius: 8px; padding: 14px 24px;
+  width: 100%;
+}
+.pyr-label { font-size: .88rem; font-weight: 700; min-width: 180px; }
+.pyr-desc { font-family: 'Lora', serif; font-size: .78rem; color: var(--muted); line-height: 1.5; }
+
+/* Diagram box */
+.dbox {
+  border: 1px solid var(--border);
+  border-radius: 8px; padding: 14px 18px;
+  background: var(--card);
+  text-align: center;
+}
+.dbox-title { font-size: .78rem; font-weight: 700; }
+.dbox-sub { font-family: 'Fira Code', monospace; font-size: .65rem; color: var(--muted); margin-top: 3px; }
+
+/* Connector arrow between boxes */
+.arr { font-size: 1.2rem; color: var(--muted); flex-shrink: 0; }
+
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<div class="deck">
+
+<!-- ════════════ 01 COVER ════════════ -->
+<div class="slide active" id="s1">
+  <div class="slide-cat">Visual Guide — 2024</div>
+  <div class="slide-num">01 / 25</div>
+  <div style="text-align:center;max-width:900px;">
+    <div class="overline">Comprehensive Overview</div>
+    <div class="hero" style="margin-bottom:28px;">
+      Software<br><span class="hl">Engi</span><span class="hl2">neer</span><span class="hl3">ing</span>
+    </div>
+    <div class="sub" style="margin:0 auto 36px;">
+      Concepts, paradigms, and methodologies behind building reliable,
+      scalable, and maintainable software systems at every scale.
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <span class="badge bl">OOP · FP · Architecture</span>
+      <span class="badge bc">Testing · Security · CI/CD</span>
+      <span class="badge bs">SOLID · Design Patterns</span>
+      <span class="badge bg">25 Slides</span>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ 02 WHAT IS SE ════════════ -->
+<div class="slide" id="s2">
+  <div class="slide-cat">Foundations</div>
+  <div class="slide-num">02 / 25</div>
+  <div class="section-hd">
+    <div class="sec-num">01</div>
+    <div>
+      <div class="sec-title">What is Software <span class="hl">Engineering?</span></div>
+      <div class="sec-sub">The systematic, disciplined, and quantifiable approach to the development, operation, and maintenance of software. More than coding — it's a craft and a science.</div>
+    </div>
+  </div>
+  <div class="grid g3">
+    <div class="card lime">
+      <div class="ct">🏗 Engineering Discipline</div>
+      <div class="cb">Applies mathematical principles, proven methodologies, and systematic processes to produce reliable software — not just programs that work once.</div>
+    </div>
+    <div class="card">
+      <div class="ct">🔬 Empirical Science</div>
+      <div class="cb">Relies on observation, experimentation, and feedback to continuously improve processes, tools, and techniques used in development.</div>
+    </div>
+    <div class="card">
+      <div class="ct">🎨 Creative Craft</div>
+      <div class="cb">Software design involves genuine creativity, aesthetic judgment, and elegance. Great engineers see beauty in well-structured, minimal, expressive code.</div>
+    </div>
+    <div class="card">
+      <div class="ct">📏 Quality Focus</div>
+      <div class="cb">Correctness, reliability, efficiency, maintainability, portability. All pursued simultaneously, with intentional trade-offs made explicit.</div>
+    </div>
+    <div class="card coral">
+      <div class="ct">⚠️ The Hard Problem</div>
+      <div class="cb">Software is invisible, complex, easy to change, and has no physical constraints — making it uniquely difficult to engineer compared to bridges or circuits.</div>
+    </div>
+    <div class="card">
+      <div class="ct">📖 IEEE Definition</div>
+      <div class="cb">"The application of a systematic, disciplined, quantifiable approach to development, operation, and maintenance of software." — IEEE Std 610.12</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ 03 SDLC ════════════ -->
+<div class="slide" id="s3">
+  <div class="slide-cat">Lifecycle</div>
+  <div class="slide-num">03 / 25</div>
+  <div class="section-hd">
+    <div class="sec-num">02</div>
+    <div>
+      <div class="sec-title">Software <span class="hl">Development Lifecycle</span></div>
+      <div class="sec-sub">A structured process providing a framework for planning, creating, testing, and deploying software. The SDLC is the backbone of all development methodologies.</div>
+    </div>
+  </div>
+  <div class="hsteps">
+    <div class="hstep">
+      <div class="hstep-dot">1</div>
+      <div class="hstep-title">Requirements</div>
+      <div class="hstep-desc">Elicit, analyze and document functional & non-functional requirements from stakeholders.</div>
+    </div>
+    <div class="hstep">
+      <div class="hstep-dot">2</div>
+      <div class="hstep-title">Design</div>
+      <div class="hstep-desc">System architecture, data models, API contracts, and UI wireframes.</div>
+    </div>
+    <div class="hstep">
+      <div class="hstep-dot">3</div>
+      <div class="hstep-title">Implementation</div>
+      <div class="hstep-desc">Write, review, and refactor code following design specs and standards.</div>
+    </div>
+    <div class="hstep">
+      <div class="hstep-dot">4</div>
+      <div class="hstep-title">Testing</div>
+      <div class="hstep-desc">Verify correctness, performance, and security across all layers.</div>
+    </div>
+    <div class="hstep">
+      <div class="hstep-dot">5</div>
+      <div class="hstep-title">Deployment</div>
+      <div class="hstep-desc">Release to production via automated pipelines and deployment strategies.</div>
+    </div>
+    <div class="hstep">
+      <div class="hstep-dot">6</div>
+      <div class="hstep-title">Maintenance</div>
+      <div class="hstep-desc">Monitor, patch, optimize, and evolve the system post-release.</div>
+    </div>
+  </div>
+  <div class="grid g3" style="margin-top:16px;">
+    <div class="card" style="padding:16px;"><div class="ct" style="font-size:.8rem;">🌊 Waterfall</div><div class="cb">Sequential phases. Best for stable, well-defined requirements.</div></div>
+    <div class="card lime" style="padding:16px;"><div class="ct" style="font-size:.8rem;">⚡ Agile/Iterative</div><div class="cb">Short cycles with continuous feedback. Best for evolving products.</div></div>
+    <div class="card" style="padding:16px;"><div class="ct" style="font-size:.8rem;">🌀 Spiral</div><div class="cb">Risk-driven iterations. Best for large, complex, high-risk projects.</div></div>
+  </div>
+</div>
+
+<!-- ════════════ 04 OOP ════════════ -->
+<div class="slide" id="s4">
+  <div class="slide-cat">Paradigm</div>
+  <div class="slide-num">04 / 25</div>
+  <div class="section-hd">
+    <div class="sec-num">03</div>
+    <div>
+      <div class="sec-title">Object-Oriented <span class="hl">Programming</span></div>
+      <div class="sec-sub">OOP models the world as interacting objects with state and behavior. The dominant paradigm for the past three decades — found in Java, C++, Python, C#, and more.</div>
+    </div>
+  </div>
+  <div class="grid g4" style="margin-bottom:16px;">
+    <div class="card lime">
+      <div class="ct">🔒 Encapsulation</div>
+      <div class="cb">Bundle data and methods together. Hide internal state. Expose only necessary interfaces. Reduces coupling.</div>
+    </div>
+    <div class="card sky">
+      <div class="ct">🧬 Inheritance</div>
+      <div class="cb">Derive new classes from existing ones. Reuse behavior. Establish "is-a" relationships in the type hierarchy.</div>
+    </div>
+    <div class="card coral">
+      <div class="ct">🎭 Polymorphism</div>
+      <div class="cb">Same interface, different implementations. Runtime dispatch. Enables open/closed extensibility without modifying existing code.</div>
+    </div>
+    <div class="card gold">
+      <div class="ct">🧩 Abstraction</div>
+      <div class="cb">Hide complexity behind simple interfaces. Work at higher levels of thought. Manage cognitive load on large systems.</div>
+    </div>
+  </div>
+  <div class="code">
+    <span class="cm">// Polymorphism in action</span><br>
+    <span class="kw">abstract class</span> <span class="tp">Shape</span> {<br>
+    &nbsp;&nbsp;<span class="kw">abstract</span> <span class="fn">area</span>(): <span class="tp">number</span>;<br>
+    &nbsp;&nbsp;<span class="fn">describe</span>() { <span class="kw">return</span> <span class="st">`I am a ${this.constructor.name} with area ${this.area().toFixed(2)}`</span>; }<br>
+    }<br>
+    <span class="kw">class</span> <span class="tp">Circle</span> <span class="kw">extends</span> <span class="tp">Shape</span> { <span class="fn">area</span>() { <span class="kw">return</span> Math.PI * <span class="kw">this</span>.<span class="nm">r</span> ** <span class="nm">2</span>; } }<br>
+    <span class="kw">class</span> <span class="tp">Rect</span> &nbsp;&nbsp;<span class="kw">extends</span> <span class="tp">Shape</span> { <span class="fn">area</span>() { <span class="kw">return</span> <span class="kw">this</span>.<span class="nm">w</span> * <span class="kw">this</span>.<span class="nm">h</span>; } }<br><br>
+    <span class="kw">const</span> <span class="nm">shapes</span>: <span class="tp">Shape</span>[] = [<span class="kw">new</span> <span class="tp">Circle</span>(<span class="nm">5</span>), <span class="kw">new</span> <span class="tp">Rect</span>(<span class="nm">4</span>, <span class="nm">6</span>)];<br>
+    <span class="nm">shapes</span>.<span class="fn">forEach</span>(<span class="nm">s</span> => console.<span class="fn">log</span>(<span class="nm">s</span>.<span class="fn">describe</span>())); <span class="cm">// same call, different behavior</span>
+  </div>
+</div>
+
+<!-- ════════════ 05 FUNCTIONAL ════════════ -->
+<div class="slide" id="s5">
+  <div class="slide-cat">Paradigm</div>
+  <div class="slide-num">05 / 25</div>
+  <div class="section-hd">
+    <div class="sec-num">04</div>
+    <div>
+      <div class="sec-title">Functional <span class="hl2">Programming</span></div>
+      <div class="sec-sub">Treat computation as evaluation of mathematical functions. Avoid shared mutable state. Leads to more predictable, testable, and concurrent-safe programs.</div>
+    </div>
+  </div>
+  <div class="twoc">
+    <div class="tc">
+      <div class="card lime">
+        <div class="ct">🔐 Pure Functions</div>
+        <div class="cb">Given the same input, always returns the same output. No side effects. Trivially testable and cacheable (memoizable).</div>
+      </div>
+      <div class="card">
+        <div class="ct">❄️ Immutability</div>
+        <div class="cb">Data never changes once created. Transformations produce new values. Eliminates entire classes of bugs (race conditions, unexpected mutation).</div>
+      </div>
+      <div class="card">
+        <div class="ct">🔗 Function Composition</div>
+        <div class="cb">Build complex behavior by chaining simple functions: f(g(x)). Small, focused functions that do one thing excellently.</div>
+      </div>
+    </div>
+    <div class="tc">
+      <div class="card">
+        <div class="ct">🧮 Higher-Order Functions</div>
+        <div class="cb">Functions that accept or return other functions: map, filter, reduce, compose. Enables powerful abstraction without boilerplate.</div>
+      </div>
+      <div class="card coral">
+        <div class="ct">🎯 Referential Transparency</div>
+        <div class="cb">Any expression can be replaced by its value without changing program behavior. Enables equational reasoning and safe refactoring.</div>
+      </div>
+      <div class="card sky">
+        <div class="ct">⚡ Concurrency-Friendly</div>
+        <div class="cb">Immutable state eliminates lock contention. Pure functions are safe to parallelize. Critical for modern multi-core and distributed systems.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ 06 SOLID ════════════ -->
+<div class="slide" id="s6">
+  <div class="slide-cat">Principles</div>
+  <div class="slide-num">06 / 25</div>
+  <div class="section-hd">
+    <div class="sec-num">05</div>
+    <div>
+      <div class="sec-title">The <span class="hl">SOLID</span> Principles</div>
+      <div class="sec-sub">Five design principles that make software easier to understand, maintain, and extend. Introduced by Robert C. Martin — cornerstone of clean object-oriented design.</div>
+    </div>
+  </div>
+  <div class="tl">
+    <div class="tl-row">
+      <div class="tl-spine"><div class="tl-node"></div><div class="tl-wire"></div></div>
+      <div class="tl-body"><div class="tl-tag">S — SINGLE RESPONSIBILITY</div><div class="tl-title">A class should have one, and only one, reason to change.</div><div class="tl-desc">Separate concerns into distinct classes. One class = one job. Prevents God Objects and tangled codebases.</div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-spine"><div class="tl-node"></div><div class="tl-wire"></div></div>
+      <div class="tl-body"><div class="tl-tag">O — OPEN / CLOSED</div><div class="tl-title">Open for extension, closed for modification.</div><div class="tl-desc">Add new behavior by adding new code — not by changing existing, tested code. Use abstractions, not conditionals.</div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-spine"><div class="tl-node"></div><div class="tl-wire"></div></div>
+      <div class="tl-body"><div class="tl-tag">L — LISKOV SUBSTITUTION</div><div class="tl-title">Subtypes must be substitutable for their base types.</div><div class="tl-desc">If S extends T, then T can be replaced by S anywhere without breaking the program. Behavioral contracts must be honored.</div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-spine"><div class="tl-node"></div><div class="tl-wire"></div></div>
+      <div class="tl-body"><div class="tl-tag">I — INTERFACE SEGREGATION</div><div class="tl-title">Clients should not depend on interfaces they don't use.</div><div class="tl-desc">Prefer narrow, focused interfaces over fat, bloated ones. Classes should not be forced to implement irrelevant methods.</div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-spine"><div class="tl-node"></div></div>
+      <div class="tl-body" style="padding-bottom:0"><div class="tl-tag">D — DEPENDENCY INVERSION</div><div class="tl-title">Depend on abstractions, not concretions.</div><div class="tl-desc">High-level modules should not depend on low-level modules. Both should depend on interfaces. Enables testability via dependency injection.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ 07 DESIGN PATTERNS ════════════ -->
+<div class="slide" id="s7">
+  <div class="slide-cat">Patterns</div>
+  <div class="slide-num">07 / 25</div>
+  <div class="section-hd">
+    <div class="sec-num">06</div>
+    <div>
+      <div class="sec-title">Design <span class="hl3">Patterns</span></div>
+      <div class="sec-sub">Reusable solutions to commonly occurring problems. The Gang of Four (GoF) catalogued 23 patterns in 1994 — organized into three categories.</div>
+    </div>
+  </div>
+  <div class="grid g3">
+    <div class="card sky">
+      <div class="ct">🏭 Creational</div>
+      <div class="cb">Control object creation to increase flexibility and reuse.<br><br>
+        <strong>Singleton</strong> — one instance globally<br>
+        <strong>Factory Method</strong> — delegate creation to subclasses<br>
+        <strong>Abstract Factory</strong> — families of related objects<br>
+        <strong>Builder</strong> — step-by-step construction<br>
+        <strong>Prototype</strong> — clone existing objects
+      </div>
+    </div>
+    <div class="card lime">
+      <div class="ct">🏗 Structural</div>
+      <div class="cb">Compose objects into larger structures.<br><br>
+        <strong>Adapter</strong> — bridge incompatible interfaces<br>
+        <strong>Decorator</strong> — add behavior dynamically<br>
+        <strong>Facade</strong> — simplify complex subsystems<br>
+        <strong>Proxy</strong> — control access to objects<br>
+        <strong>Composite</strong> — tree-structured hierarchies
+      </div>
+    </div>
+    <div class="card coral">
+      <div class="ct">⚡ Behavioral</div>
+      <div class="cb">Define how objects communicate.<br><br>
+        <strong>Observer</strong> — event-driven notification<br>
+        <strong>Strategy</strong> — swap algorithms at runtime<br>
+        <strong>Command</strong> — encapsulate actions as objects<br>
+        <strong>Iterator</strong> — sequential access without exposure<br>
+        <strong>State</strong> — behavior changes with state
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+    <span class="badge bs">Gang of Four (GoF)</span>
+    <span class="badge bl">Martin Fowler — PoEAA</span>
+    <span class="badge bc">Enterprise Integration Patterns</span>
+    <span class="badge bg">Domain-Driven Design Patterns</span>
+  </div>
+</div>
+
+<!-- ════════════ 08 SOFTWARE ARCHITECTURE ════════════ -->
+<div class="slide" id="s8">
+  <div class="slide-cat">Architecture</div>
+  <div class="slide-num">08 / 25</div>
+  <div class="section-hd">
+    <div class="sec-num">07</div>
+    <div>
+      <div class="sec-title">Software <span class="hl">Architecture</span> Styles</div>
+      <div class="sec-sub">High-level structural decisions that constrain the system and define how components interact. Architecture is the set of decisions that are hard to change later.</div>
+    </div>
+  </div>
+  <div class="grid g3">
+    <div class="card">
+      <div class="ct">🧱 Layered (N-Tier)</div>
+      <div class="cb">Presentation → Business Logic → Data Access → Database. Classic, easy to understand, risk of "big ball of mud" at scale.</div>
+    </div>
+    <div class="card lime">
+      <div class="ct">⚡ Microservices</div>
+      <div class="cb">Small, independently deployable services over a network. High autonomy, high operational complexity. Domain-bounded ownership.</div>
+    </div>
+    <div class="card">
+      <div class="ct">📡 Event-Driven</div>
+      <div class="cb">Components communicate via events. Producers and consumers fully decoupled. Excellent for real-time systems, audit logs, and CQRS patterns.</div>
+    </div>
+    <div class="card sky">
+      <div class="ct">⬡ Hexagonal (Ports & Adapters)</div>
+      <div class="cb">Business logic at the center, isolated from frameworks, databases, and UIs via ports. Infrastructure is a detail — swap it without touching the core.</div>
+    </div>
+    <div class="card">
+      <div class="ct">🎯 CQRS + Event Sourcing</div>
+      <div class="cb">Separate reads (Queries) from writes (Commands). Store state as a sequence of events, not the current value. Enables time travel and perfect auditability.</div>
+    </div>
+    <div class="card coral">
+      <div class="ct">☁️ Serverless / FaaS</div>
+      <div class="cb">Functions as the unit of deployment. No server management. Scales to zero. Best for event-triggered, stateless, infrequent workloads.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ 09 CLEAN CODE ════════════ -->
+<div class="slide" id="s9">
+  <div class="slide-cat">Craft</div>
+  <div class="slide-num">09 / 25</div>
+  <div class="section-hd">
+    <div class="sec-num">08</div>
+    <div>
+      <div class="sec-title">Clean <span class="hl">Code</span> Principles</div>
+      <div class="sec-sub">Code is read far more than it is written. Writing clean code is an act of respect for every engineer who comes after you — including future you.</div>
+    </div>
+  </div>
+  <div class="twoc">
+    <div class="tc">
+      <div class="card lime">
+        <div class="ct">📖 Meaningful Names</div>
+        <div class="cb">Variables, functions, and classes should reveal intent. <code style="background:#0a0c09;padding:2px 5px;border-radius:3px;font-family:'Fira Code',monospace;font-size:.75rem;">getUserById()</code> beats <code style="background:#0a0c09;padding:2px 5px;border-radius:3px;font-family:'Fira Code',monospace;font-size:.75rem;">get()</code> every time.</div>
+      </div>
+      <div class="card">
+        <div class="ct">🔧 Small Functions</div>
+        <div class="cb">Functions should do one thing, do it well, and do it only. If you need to scroll to see a function, it's probably doing too much.</div>
+      </div>
+      <div class="card">
+        <div class="ct">💬 Comments vs. Code</div>
+        <div class="cb">Prefer expressive code over explanatory comments. Comments lie; code doesn't. Comment the WHY, not the WHAT.</div>
+      </div>
+    </div>
+    <div class="tc">
+      <div class="card">
+        <div class="ct">🧹 DRY — Don't Repeat Yourself</div>
+        <div class="cb">Every piece of knowledge must have a single, unambiguous, authoritative representation in a system. Duplication is the root of all maintenance nightmares.</div>
+      </div>
+      <div class="card coral">
+        <div class="ct">💡 YAGNI & KISS</div>
+        <div class="cb"><strong>You Aren't Gonna Need It</strong> — don't build for speculative requirements.<br><strong>Keep It Simple, Stupid</strong> — simpler solutions are almost always better.</div>
+      </div>
+      <div class="card">
+        <div class="ct">🏕 The Boy Scout Rule</div>
+        <div class="cb">Always leave the codebase cleaner than you found it. Continuous, incremental improvement compounds over time into dramatically better systems.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ 10 VERSION CONTROL ════════════ -->
+<div class="slide" id="s10">
+  <div class="slide-cat">Collaboration</div>
+  <div class="slide-num">10 / 25</div>
+  <div class="section-hd">
+    <div class="sec-num">09</div>
+    <div>
+      <div class="sec-title">Version Control & <span class="hl">Git</span></div>
+      <div class="sec-sub">Version control is the foundation of every engineering team. Git's distributed model enables parallel experimentation at infinite scale.</div>
+    </div>
+  </div>
+  <div class="grid g3" style="margin-bottom:16px;">
+    <div class="card">
+      <div class="ct">🌿 Branching Strategy</div>
+      <div class="cb"><strong>Git Flow</strong> — main, develop, feature, release, hotfix branches. Structured, good for versioned releases.<br><br><strong>Trunk-Based Dev</strong> — short-lived branches, merge to main daily. Prerequisite for CI/CD.</div>
+    </div>
+    <div class="card lime">
+      <div class="ct">👀 Code Review (PR/MR)</div>
+      <div class="cb">Pull Requests enforce quality gates before code reaches main. Shared ownership, knowledge transfer, and defect detection. The most valuable engineering ritual after testing.</div>
+    </div>
+    <div class="card">
+      <div class="ct">📝 Commit Hygiene</div>
+      <div class="cb">Atomic commits, conventional commit messages (feat:, fix:, chore:), signed commits. History is documentation — make it readable.</div>
+    </div>
+  </div>
+  <div class="code" style="font-size:.74rem;">
+    <span class="cm"># Conventional Commits — machine-readable, human-friendly</span><br>
+    <span class="fn">feat</span>(<span class="nm">auth</span>): add OAuth2 login with Google provider<br>
+    <span class="fn">fix</span>(<span class="nm">api</span>): handle null response from payment gateway on timeout<br>
+    <span class="fn">refactor</span>(<span class="nm">user</span>): extract UserValidator into dedicated service class<br>
+    <span class="fn">test</span>(<span class="nm">cart</span>): add edge cases for empty cart checkout flow<br>
+    <span class="fn">chore</span>: bump dependencies, update node to v20 LTS<br>
+    <span class="fn">BREAKING CHANGE</span>: <span class="tp">remove deprecated /v1/users endpoint — migrate to /v2/users</span>
+  </div>
+</div>
+
+<!-- ════════════ 11 TESTING PYRAMID ════════════ -->
+<div class="slide" id="s11">
+  <div class="slide-cat">Quality</div>
+  <div class="slide-num">11 / 25</div>
+  <div class="section-hd">
+    <div class="sec-num">10</div>
+    <div>
+      <div class="sec-title">The Testing <span class="hl2">Pyramid</span></div>
+      <div class="sec-sub">A strategy for balancing speed, coverage, and confidence. More tests at the bottom, fewer and slower at the top. Invert it at your peril.</div>
+    </div>
+  </div>
+  <div class="pyramid">
+    <div class="pyr-row" style="background:rgba(255,107,82,.12);border:1px solid rgba(255,107,82,.2);justify-content:center;width:40%;">
+      <div style="text-align:center;"><div class="pyr-label" style="color:var(--coral);text-align:center;">🖥 E2E / UI Tests</div><div style="font-family:'Lora',serif;font-size:.75rem;color:var(--muted);">Slowest, most brittle, most confidence. Few but critical.</div></div>
+    </div>
+    <div class="pyr-row" style="background:rgba(240,192,96,.08);border:1px solid rgba(240,192,96,.2);justify-content:center;width:65%;">
+      <div style="text-align:center;"><div class="pyr-label" style="color:var(--gold);text-align:center;">🔗 Integration Tests</div><div style="font-family:'Lora',serif;font-size:.75rem;color:var(--muted);">Test how components work together: API endpoints, DB queries, service boundaries.</div></div>
+    </div>
+    <div class="pyr-row" style="background:rgba(200,240,96,.08);border:1px solid rgba(200,240,96,.2);justify-content:center;width:100%;">
+      <div style="text-align:center;"><div class="pyr-label" style="color:var(--lime);text-align:center;">⚡ Unit Tests</div><div style="font-family:'Lora',serif;font-size:.75rem;color:var(--muted);">Fast, isolated, deterministic. Test individual functions and classes. Should make up 70%+ of your test suite.</div></div>
+    </div>
+  </div>
+  <div class="grid g4" style="margin-top:20px;">
+    <div class="card" style="padding:14px;text-align:center;"><div class="ct" style="font-size:.78rem;">TDD</div><div class="cb">Write tests first. Red → Green → Refactor.</div></div>
+    <div class="card" style="padding:14px;text-align:center;"><div class="ct" style="font-size:.78rem;">BDD</div><div class="cb">Tests as specifications in natural language (Given/When/Then).</div></div>
+    <div class="card" style="padding:14px;text-align:center;"><div class="ct" style="font-size:.78rem;">Property Testing</div><div class="cb">Auto-generate inputs to find edge cases (QuickCheck, fast-check).</div></div>
+    <div class="card lime" style="padding:14px;text-align:center;"><div class="ct" style="font-size:.78rem;">Mutation Testing</div><div class="cb">Verify tests catch bugs by introducing deliberate code mutations.</div></div>
+  </div>
+</div>
+
+<!-- ════════════ 12 CI/CD ════════════ -->
+<div class="slide" id="s12">
+  <div class="slide-cat">DevOps</div>
+  <div class="slide-num">12 / 25</div>
+  <div class="section-hd">
+    <div class="sec-num">11</div>
+    <div>
+      <div class="sec-title">CI/CD <span class="hl">Pipelines</span></div>
+      <div class="sec-sub">Continuous Integration ensures code is always releasable. Continuous Delivery/Deployment automates the path from commit to production.</div>
+    </div>
+  </div>
+  <div class="hsteps" style="margin-bottom:20px;">
+    <div class="hstep"><div class="hstep-dot">1</div><div class="hstep-title">Commit</div><div class="hstep-desc">Developer pushes to feature branch. PR opened for review.</div></div>
+    <div class="hstep"><div class="hstep-dot">2</div><div class="hstep-title">Build</div><div class="hstep-desc">Compile, lint, dependency check. Fail fast on basic errors.</div></div>
+    <div class="hstep"><div class="hstep-dot">3</div><div class="hstep-title">Test</div><div class="hstep-desc">Unit, integration, coverage gates. Blocked if thresholds not met.</div></div>
+    <div class="hstep"><div class="hstep-dot">4</div><div class="hstep-title">Security</div><div class="hstep-desc">SAST, dependency vulnerability scan, secrets detection.</div></div>
+    <div class="hstep"><div class="hstep-dot">5</div><div class="hstep-title">Stage</div><div class="hstep-desc">Deploy to staging. Run E2E and smoke tests in production-like environment.</div></div>
+    <div class="hstep"><div class="hstep-dot">6</div><div class="hstep-title">Deploy</div><div class="hstep-desc">Automated release. Blue/green, canary, or feature flags for safe rollout.</div></div>
+  </div>
+  <div class="grid g3">
+    <div class="card sky">
+      <div class="ct">🔵 Blue/Green Deployment</div>
+      <div class="cb">Maintain two identical environments. Switch traffic instantly. Zero downtime. Instant rollback by switching back.</div>
+    </div>
+    <div class="card lime">
+      <div class="ct">🐦 Canary Releases</div>
+      <div class="cb">Route a small percentage of traffic to the new version. Monitor metrics. Gradually increase or roll back based on error rates.</div>
+    </div>
+    <div class="card">
+      <div class="ct">🚩 Feature Flags</div>
+      <div class="cb">Deploy code to production but hide it behind flags. Decouple deployment from release. Enable A/B testing and gradual rollouts.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ 13 DATA STRUCTURES ════════════ -->
+<div class="slide" id="s13">
+  <div class="slide-cat">Fundamentals</div>
+  <div class="slide-num">13 / 25</div>
+  <div class="section-hd">
+    <div class="sec-num">12</div>
+    <div>
+      <div class="sec-title">Data Structures & <span class="hl">Algorithms</span></div>
+      <div class="sec-sub">The building blocks of efficient software. Choosing the wrong data structure can make an algorithm 1000× slower. Know your complexity.</div>
+    </div>
+  </div>
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th>Structure</th>
+        <th>Access</th>
+        <th>Search</th>
+        <th>Insert</th>
+        <th>Delete</th>
+        <th>Best Use Case</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="th">Array</td><td>O(1)</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>Random access, cache-friendly iteration</td></tr>
+      <tr><td class="th">Linked List</td><td>O(n)</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>Frequent insertions/deletions at ends</td></tr>
+      <tr><td class="th">Hash Map</td><td>O(1)*</td><td>O(1)*</td><td>O(1)*</td><td>O(1)*</td><td>Key-value lookup, deduplication</td></tr>
+      <tr><td class="th">Binary Search Tree</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>Ordered data, range queries</td></tr>
+      <tr><td class="th">Heap</td><td>O(1) top</td><td>O(n)</td><td>O(log n)</td><td>O(log n)</td><td>Priority queues, scheduling</td></tr>
+      <tr><td class="th">Graph</td><td>O(V+E)</td><td>O(V+E)</td><td>O(1)</td><td>O(E)</td><td>Relationships, navigation, networks</td></tr>
+    </tbody>
+  </table>
+  <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+    <span class="badge bl">Sorting: O(n log n) optimal</span>
+    <span class="badge bc">BFS / DFS — graph traversal</span>
+    <span class="badge bs">Dynamic Programming — overlapping subproblems</span>
+    <span class="badge bg">Greedy — locally optimal choices</span>
+  </div>
+</div>
+
+<!-- ════════════ 14 API DESIGN ════════════ -->
+<div class="slide" id="s14">
+  <div class="slide-cat">Integration</div>
+  <div class="slide-num">14 / 25</div>
+  <div class="section-hd">
+    <div class="sec-num">13</div>
+    <div>
+      <div class="sec-title">API <span class="hl3">Design</span></div>
+      <div class="sec-sub">APIs are products. They have users, usability, and versioning problems. Good API design is the difference between adoption and abandonment.</div>
+    </div>
+  </div>
+  <div class="grid g3">
+    <div class="card lime">
+      <div class="ct">🌐 REST</div>
+      <div class="cb">Representational State Transfer. Resources identified by URLs, manipulated via HTTP verbs (GET, POST, PUT, DELETE). Stateless, cacheable, widely understood. The de facto web standard.</div>
+    </div>
+    <div class="card sky">
+      <div class="ct">⚡ GraphQL</div>
+      <div class="cb">Client specifies exactly what data it needs. Single endpoint. Eliminates over/under-fetching. Excellent for complex, nested data models and mobile clients.</div>
+    </div>
+    <div class="card coral">
+      <div class="ct">🔌 gRPC</div>
+      <div class="cb">Google's RPC framework using Protocol Buffers. Binary serialization — 5–10× smaller payloads than JSON. Strongly typed contracts. Ideal for internal microservice communication.</div>
+    </div>
+    <div class="card">
+      <div class="ct">📋 API Design Principles</div>
+      <div class="cb">Consistent naming, versioning (/v1/), meaningful HTTP status codes, pagination, rate limiting, idempotency, documentation (OpenAPI/Swagger), and backward compatibility.</div>
+    </div>
+    <div class="card">
+      <div class="ct">📡 Webhooks & SSE</div>
+      <div class="cb">Push-based alternatives to polling. Webhooks deliver events to a URL when state changes. Server-Sent Events stream updates to browser clients in real-time.</div>
+    </div>
+    <div class="card gold">
+      <div class="ct">🔐 Authentication</div>
+      <div class="cb">API Keys (simple), OAuth2 + JWT (delegated authorization), mTLS (service-to-service), OpenID Connect (identity federation). Never roll your own auth.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ 15 DATABASES ════════════ -->
+<div class="slide" id="s15">
+  <div class="slide-cat">Data</div>
+  <div class="slide-num">15 / 25</div>
+  <div class="section-hd">
+    <div class="sec-num">14</div>
+    <div>
+      <div class="sec-title">Database <span class="hl">Paradigms</span></div>
+      <div class="sec-sub">The choice of database is one of the most consequential architectural decisions. Different data models suit radically different access patterns.</div>
+    </div>
+  </div>
+  <div class="grid g4" style="margin-bottom:16px;">
+    <div class="card lime">
+      <div class="ct">🗃 Relational (SQL)</div>
+      <div class="cb">Tables, ACID transactions, JOINs. PostgreSQL, MySQL. The right default for most applications with structured data.</div>
+    </div>
+    <div class="card sky">
+      <div class="ct">📄 Document</div>
+      <div class="cb">JSON documents. Schema-flexible. MongoDB, CouchDB. Great for hierarchical, heterogeneous data and rapid iteration.</div>
+    </div>
+    <div class="card coral">
+      <div class="ct">⚡ Key-Value</div>
+      <div class="cb">O(1) lookups by key. Redis, DynamoDB. Caching, sessions, leaderboards, real-time counters.</div>
+    </div>
+    <div class="card gold">
+      <div class="ct">🔗 Graph</div>
+      <div class="cb">Nodes and edges. Neo4j, Amazon Neptune. Social networks, recommendation engines, fraud detection — relationship-heavy data.</div>
+    </div>
+  </div>
+  <div class="code" style="font-size:.74rem;">
+    <span class="cm">-- ACID Transactions: Atomicity, Consistency, Isolation, Durability</span><br>
+    <span class="kw">BEGIN</span>;<br>
+    &nbsp;&nbsp;<span class="kw">UPDATE</span> accounts <span class="kw">SET</span> balance = balance - <span class="nm">100</span> <span class="kw">WHERE</span> id = <span class="nm">1</span>; <span class="cm">-- debit</span><br>
+    &nbsp;&nbsp;<span class="kw">UPDATE</span> accounts <span class="kw">SET</span> balance = balance + <span class="nm">100</span> <span class="kw">WHERE</span> id = <span class="nm">2</span>; <span class="cm">-- credit</span><br>
+    <span class="kw">COMMIT</span>; <span class="cm">-- both succeed or both fail — no partial state</span><br><br>
+    <span class="cm">-- CAP Theorem: Consistency, Availability, Partition Tolerance — choose 2</span><br>
+    <span class="cm">-- SQL → CP | Cassandra → AP | Redis → CP | DynamoDB → Tunable</span>
+  </div>
+</div>
+
+<!-- ════════════ 16 SECURITY ════════════ -->
+<div class="slide" id="s16">
+  <div class="slide-cat">Security</div>
+  <div class="slide-num">16 / 25</div>
+  <div class="section-hd">
+    <div class="sec-num">15</div>
+    <div>
+      <div class="sec-title">Security <span class="hl2">Engineering</span></div>
+      <div class="sec-sub">Security is not a feature to add later — it's a property to design in from the start. Shift left; secure by default.</div>
+    </div>
+  </div>
+  <div class="grid g3">
+    <div class="card coral">
+      <div class="ct">🔟 OWASP Top 10</div>
+      <div class="cb">The canonical list of critical web vulnerabilities:<br>Injection · Broken Auth · XSS · IDOR · Security Misconfiguration · SSRF · Cryptographic Failures · Outdated Components · Logging Failures · Insecure Design</div>
+    </div>
+    <div class="card">
+      <div class="ct">🔐 Cryptography Basics</div>
+      <div class="cb"><strong>At rest:</strong> AES-256 encryption<br><strong>In transit:</strong> TLS 1.3<br><strong>Passwords:</strong> bcrypt/Argon2 (never MD5/SHA1)<br><strong>Signatures:</strong> ECDSA, RSA-2048+<br><strong>Secrets:</strong> Vault, AWS Secrets Manager</div>
+    </div>
+    <div class="card">
+      <div class="ct">🏰 Defense in Depth</div>
+      <div class="cb">Layered security: network segmentation, WAF, rate limiting, input validation, parameterized queries, output encoding, least privilege, regular patching.</div>
+    </div>
+    <div class="card lime">
+      <div class="ct">🎯 Threat Modeling</div>
+      <div class="cb">STRIDE framework: Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, Elevation of Privilege. Model before you build.</div>
+    </div>
+    <div class="card">
+      <div class="ct">🧪 Penetration Testing</div>
+      <div class="cb">Authorized simulated attacks to find exploitable vulnerabilities. White-box (code access), black-box (no info), or grey-box. Annual minimum for production systems.</div>
+    </div>
+    <div class="card sky">
+      <div class="ct">📋 Zero Trust Architecture</div>
+      <div class="cb">"Never trust, always verify." No implicit trust based on network location. Every request authenticated and authorized. Microsegmentation. Continuous validation.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ 17 CONCURRENCY ════════════ -->
+<div class="slide" id="s17">
+  <div class="slide-cat">Systems</div>
+  <div class="slide-num">17 / 25</div>
+  <div class="section-hd">
+    <div class="sec-num">16</div>
+    <div>
+      <div class="sec-title">Concurrency & <span class="hl3">Parallelism</span></div>
+      <div class="sec-sub">Concurrency is about dealing with many things at once. Parallelism is about doing many things at once. Both are hard to get right and expensive to get wrong.</div>
+    </div>
+  </div>
+  <div class="twoc">
+    <div class="tc">
+      <div class="card sky">
+        <div class="ct">🧵 Threads & Processes</div>
+        <div class="cb">OS-managed units of execution sharing memory (threads) or isolated (processes). Thread coordination via mutexes, semaphores, and condition variables.</div>
+      </div>
+      <div class="card">
+        <div class="ct">⚡ Async / Await</div>
+        <div class="cb">Non-blocking I/O without threads. Event loop dispatches callbacks when I/O completes. JavaScript, Python asyncio, Rust async/await, .NET Task.</div>
+      </div>
+      <div class="card">
+        <div class="ct">🎭 Actor Model</div>
+        <div class="cb">Actors communicate via message passing only — no shared state. Erlang, Akka. Natural fit for distributed systems with fault isolation.</div>
+      </div>
+    </div>
+    <div class="tc">
+      <div class="card coral">
+        <div class="ct">⚠️ Concurrency Hazards</div>
+        <div class="cb">
+          <strong>Race Condition</strong> — outcome depends on thread scheduling<br>
+          <strong>Deadlock</strong> — two threads wait on each other forever<br>
+          <strong>Livelock</strong> — threads keep reacting to each other<br>
+          <strong>Starvation</strong> — thread never gets CPU time
+        </div>
+      </div>
+      <div class="card lime">
+        <div class="ct">✅ Safe Concurrency Patterns</div>
+        <div class="cb">Immutable data, lock-free data structures (CAS), software transactional memory (STM), channel-based communication (Go goroutines, Rust channels), and thread-local storage.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ 18 SYSTEM DESIGN ════════════ -->
+<div class="slide" id="s18">
+  <div class="slide-cat">Scale</div>
+  <div class="slide-num">18 / 25</div>
+  <div class="section-hd">
+    <div class="sec-num">17</div>
+    <div>
+      <div class="sec-title">System Design & <span class="hl">Scalability</span></div>
+      <div class="sec-sub">Designing systems that handle growth in users, data, and request volume without sacrificing reliability or performance.</div>
+    </div>
+  </div>
+  <div class="grid g3">
+    <div class="card lime">
+      <div class="ct">↔️ Horizontal vs. Vertical Scaling</div>
+      <div class="cb"><strong>Vertical (Scale Up)</strong> — bigger servers. Simple but limited and costly. <strong>Horizontal (Scale Out)</strong> — more servers. Requires statelessness and load balancing. The cloud-native default.</div>
+    </div>
+    <div class="card">
+      <div class="ct">⚖️ Load Balancing</div>
+      <div class="cb">Distribute traffic across multiple instances. Algorithms: Round Robin, Least Connections, IP Hash. Health checks and session affinity are critical correctness concerns.</div>
+    </div>
+    <div class="card sky">
+      <div class="ct">⚡ Caching Strategies</div>
+      <div class="cb"><strong>Cache-Aside</strong> — app reads cache first, falls back to DB.<br><strong>Write-Through</strong> — write to cache and DB simultaneously.<br><strong>Write-Behind</strong> — async DB write. CDN for static assets.</div>
+    </div>
+    <div class="card">
+      <div class="ct">📨 Message Queues</div>
+      <div class="cb">Decouple producers from consumers. Buffer bursts. Enable async processing. Kafka for high-throughput streaming; RabbitMQ for task queues; SQS for managed simplicity.</div>
+    </div>
+    <div class="card coral">
+      <div class="ct">🗄 Database Scaling</div>
+      <div class="cb"><strong>Read Replicas</strong> — offload reads from primary.<br><strong>Sharding</strong> — partition data horizontally by key.<br><strong>Connection Pooling</strong> — reuse expensive DB connections.<br><strong>CQRS</strong> — separate read/write models.</div>
+    </div>
+    <div class="card">
+      <div class="ct">📊 Observability</div>
+      <div class="cb">Logs, metrics, traces — the three pillars. Distributed tracing (Jaeger, Zipkin) for microservices. SLIs, SLOs, and error budgets for reliability engineering.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ 19 DDD ════════════ -->
+<div class="slide" id="s19">
+  <div class="slide-cat">Design</div>
+  <div class="slide-num">19 / 25</div>
+  <div class="section-hd">
+    <div class="sec-num">18</div>
+    <div>
+      <div class="sec-title">Domain-Driven <span class="hl">Design</span></div>
+      <div class="sec-sub">Align software design with the business domain. Popularized by Eric Evans' 2003 "Blue Book." DDD is both a strategic and tactical design approach.</div>
+    </div>
+  </div>
+  <div class="twoc">
+    <div class="tc">
+      <div class="card lime">
+        <div class="ct">📖 Ubiquitous Language</div>
+        <div class="cb">Share a single language between developers and domain experts. Terms in code match terms in business conversations. Eliminates translation errors at the most critical boundary.</div>
+      </div>
+      <div class="card">
+        <div class="ct">🗺 Bounded Contexts</div>
+        <div class="cb">Explicit boundaries within which a model is consistent. The same term can mean different things in different contexts. Microservices map well to bounded contexts.</div>
+      </div>
+      <div class="card sky">
+        <div class="ct">📍 Context Mapping</div>
+        <div class="cb">Shared Kernel, Customer-Supplier, Anti-Corruption Layer (ACL), Open Host, Published Language — patterns for how bounded contexts relate and integrate.</div>
+      </div>
+    </div>
+    <div class="tc">
+      <div class="card">
+        <div class="ct">🧩 Tactical Patterns</div>
+        <div class="cb">
+          <strong>Entities</strong> — identity + lifecycle<br>
+          <strong>Value Objects</strong> — immutable, defined by attributes<br>
+          <strong>Aggregates</strong> — consistency boundary cluster<br>
+          <strong>Domain Events</strong> — things that happened<br>
+          <strong>Repositories</strong> — aggregate persistence<br>
+          <strong>Domain Services</strong> — stateless business logic
+        </div>
+      </div>
+      <div class="card coral">
+        <div class="ct">⚡ Event Storming</div>
+        <div class="cb">Collaborative workshop technique. Domain experts + engineers map domain events on a timeline. Reveals aggregates, commands, and bounded context boundaries visually.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ 20 CODE REVIEW & REFACTORING ════════════ -->
+<div class="slide" id="s20">
+  <div class="slide-cat">Craft</div>
+  <div class="slide-num">20 / 25</div>
+  <div class="section-hd">
+    <div class="sec-num">19</div>
+    <div>
+      <div class="sec-title">Refactoring & <span class="hl">Technical Debt</span></div>
+      <div class="sec-sub">Refactoring improves internal code structure without changing external behavior. Technical debt is the cost of shortcuts taken today that must be paid with interest tomorrow.</div>
+    </div>
+  </div>
+  <div class="grid g3" style="margin-bottom:16px;">
+    <div class="card coral">
+      <div class="ct">💸 Technical Debt Types</div>
+      <div class="cb"><strong>Deliberate</strong> — conscious shortcut to ship faster<br><strong>Inadvertent</strong> — bad design discovered later<br><strong>Bit Rot</strong> — code that decays as surroundings change<br><strong>Entropy</strong> — gradual loss of structure over time</div>
+    </div>
+    <div class="card">
+      <div class="ct">🦨 Code Smells</div>
+      <div class="cb">Long Methods · God Class · Feature Envy · Data Clumps · Primitive Obsession · Shotgun Surgery · Divergent Change · Dead Code · Speculative Generality</div>
+    </div>
+    <div class="card lime">
+      <div class="ct">🛠 Refactoring Catalog</div>
+      <div class="cb">Extract Method/Class · Rename Variable · Move Field · Replace Conditional with Polymorphism · Introduce Parameter Object · Decompose Conditional · Pull Up Method</div>
+    </div>
+  </div>
+  <div class="code" style="font-size:.75rem;">
+    <span class="cm">// Before: code smell — long method doing too many things</span><br>
+    <span class="kw">function</span> <span class="fn">processOrder</span>(<span class="nm">order</span>) { <span class="cm">/* 200 lines of mixed concerns */</span> }<br><br>
+    <span class="cm">// After: extracted, named, single-responsibility functions</span><br>
+    <span class="kw">function</span> <span class="fn">processOrder</span>(<span class="nm">order</span>) {<br>
+    &nbsp;&nbsp;<span class="kw">const</span> <span class="nm">validated</span> = <span class="fn">validateOrder</span>(<span class="nm">order</span>);&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">// single concern</span><br>
+    &nbsp;&nbsp;<span class="kw">const</span> <span class="nm">priced</span> &nbsp;&nbsp;= <span class="fn">applyPricingRules</span>(<span class="nm">validated</span>); <span class="cm">// single concern</span><br>
+    &nbsp;&nbsp;<span class="kw">const</span> <span class="nm">reserved</span> = <span class="fn">reserveInventory</span>(<span class="nm">priced</span>);&nbsp;&nbsp;&nbsp;<span class="cm">// single concern</span><br>
+    &nbsp;&nbsp;<span class="kw">return</span> <span class="fn">chargePayment</span>(<span class="nm">reserved</span>);&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">// single concern</span><br>
+    }
+  </div>
+</div>
+
+<!-- ════════════ 21 DOCUMENTATION ════════════ -->
+<div class="slide" id="s21">
+  <div class="slide-cat">Communication</div>
+  <div class="slide-num">21 / 25</div>
+  <div class="section-hd">
+    <div class="sec-num">20</div>
+    <div>
+      <div class="sec-title">Documentation <span class="hl3">as Code</span></div>
+      <div class="sec-sub">Documentation that is not kept next to the code it describes will drift. Treat docs like code — version it, review it, test it.</div>
+    </div>
+  </div>
+  <div class="grid g3">
+    <div class="card lime">
+      <div class="ct">📐 Architecture Decision Records</div>
+      <div class="cb">ADRs capture why architectural decisions were made — not just what. Context, decision, consequences. Invaluable when onboarding engineers or revisiting past choices.</div>
+    </div>
+    <div class="card">
+      <div class="ct">📡 API Documentation</div>
+      <div class="cb">OpenAPI/Swagger specs auto-generate interactive docs from code annotations. AsyncAPI for event-driven systems. Documentation becomes the contract — and can be tested.</div>
+    </div>
+    <div class="card">
+      <div class="ct">📚 Docs-as-Code</div>
+      <div class="cb">Write docs in Markdown/AsciiDoc. Store in the same repo. Review in PRs. Deploy automatically. Tools: Docusaurus, MkDocs, Sphinx, Antora.</div>
+    </div>
+    <div class="card">
+      <div class="ct">🗺 C4 Model</div>
+      <div class="cb">Four levels of architecture diagrams: Context, Container, Component, Code. Each audience gets the right level of detail without overwhelming with complexity.</div>
+    </div>
+    <div class="card sky">
+      <div class="ct">✅ The README Principle</div>
+      <div class="cb">Every repository needs: what it is, why it exists, how to run it locally, how to contribute, and how to deploy it. The onboarding experience starts with the README.</div>
+    </div>
+    <div class="card coral">
+      <div class="ct">⚠️ Documentation Antipatterns</div>
+      <div class="cb">Stale how-to guides, comments that describe the obvious, wikis nobody updates, missing architectural rationale, and "tribal knowledge" that lives only in heads.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ 22 EMERGING PARADIGMS ════════════ -->
+<div class="slide" id="s22">
+  <div class="slide-cat">Horizon</div>
+  <div class="slide-num">22 / 25</div>
+  <div class="section-hd">
+    <div class="sec-num">21</div>
+    <div>
+      <div class="sec-title">Emerging <span class="hl">Paradigms</span></div>
+      <div class="sec-sub">The field evolves continuously. Today's emerging patterns become tomorrow's standard practices. Know what's coming.</div>
+    </div>
+  </div>
+  <div class="grid g3">
+    <div class="card lime">
+      <div class="ct">🤖 AI-Assisted Engineering</div>
+      <div class="cb">LLMs as pair programmers (GitHub Copilot, Cursor). AI code review, test generation, documentation writing. The engineer's role shifts toward architecture and judgment.</div>
+    </div>
+    <div class="card sky">
+      <div class="ct">📦 Platform Engineering</div>
+      <div class="cb">Internal developer platforms (IDPs) as products. Golden paths that abstract infrastructure. Reduce cognitive load. Empower devs without requiring DevOps expertise.</div>
+    </div>
+    <div class="card coral">
+      <div class="ct">🦺 Rust & Systems Safety</div>
+      <div class="cb">Memory-safe systems programming without garbage collection. The borrow checker eliminates entire bug classes at compile time. NSA, Google, and Linux kernel adoption signal staying power.</div>
+    </div>
+    <div class="card">
+      <div class="ct">🌊 Data Mesh</div>
+      <div class="cb">Decentralized data ownership by domain teams. Data as a product. Self-serve data infrastructure. Federated governance. An organizational solution to centralized data bottlenecks.</div>
+    </div>
+    <div class="card gold">
+      <div class="ct">⚡ Edge Computing</div>
+      <div class="cb">Run logic at the network edge — close to users. Cloudflare Workers, AWS Lambda@Edge, Deno Deploy. Sub-millisecond latency for globally distributed applications.</div>
+    </div>
+    <div class="card">
+      <div class="ct">🔮 WebAssembly (WASM)</div>
+      <div class="cb">Run native-speed code in the browser and on servers. Deploy Python, Rust, C++ logic without rewriting. The future universal runtime — beyond the web.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ 23 SE METRICS ════════════ -->
+<div class="slide" id="s23">
+  <div class="slide-cat">Measurement</div>
+  <div class="slide-num">23 / 25</div>
+  <div class="section-hd">
+    <div class="sec-num">22</div>
+    <div>
+      <div class="sec-title">Engineering <span class="hl">Metrics</span></div>
+      <div class="sec-sub">Measure what matters. Engineering metrics should drive improvement, not create gaming incentives. Context always matters more than the number.</div>
+    </div>
+  </div>
+  <div class="grid g4" style="margin-bottom:20px;">
+    <div class="stat">
+      <div class="sn">4</div>
+      <div class="sl">DORA Metrics that predict software delivery performance</div>
+    </div>
+    <div class="stat">
+      <div class="sn">80%</div>
+      <div class="sl">Code coverage commonly targeted — but coverage ≠ quality</div>
+    </div>
+    <div class="stat">
+      <div class="sn">1hr</div>
+      <div class="sl">Elite lead time for change (commit → production) per DORA</div>
+    </div>
+    <div class="stat">
+      <div class="sn">&lt;1%</div>
+      <div class="sl">Change failure rate for elite engineering organizations</div>
+    </div>
+  </div>
+  <div class="pills">
+    <div class="pill">Deployment Frequency</div>
+    <div class="pill">Lead Time for Change</div>
+    <div class="pill">Mean Time to Restore (MTTR)</div>
+    <div class="pill">Change Failure Rate</div>
+    <div class="pill">Cyclomatic Complexity</div>
+    <div class="pill">Technical Debt Ratio</div>
+    <div class="pill">PR Review Time</div>
+    <div class="pill">Test Coverage %</div>
+    <div class="pill">Defect Escape Rate</div>
+    <div class="pill">Cognitive Load (SPACE)</div>
+    <div class="pill">Code Churn</div>
+    <div class="pill">Incident Rate</div>
+  </div>
+</div>
+
+<!-- ════════════ 24 ETHICS ════════════ -->
+<div class="slide" id="s24">
+  <div class="slide-cat">Responsibility</div>
+  <div class="slide-num">24 / 25</div>
+  <div class="section-hd">
+    <div class="sec-num">23</div>
+    <div>
+      <div class="sec-title">Software <span class="hl2">Ethics</span> & Responsibility</div>
+      <div class="sec-sub">Software engineers have enormous power to shape society. With that power comes the responsibility to consider the broader impact of what we build.</div>
+    </div>
+  </div>
+  <div class="grid g3">
+    <div class="card coral">
+      <div class="ct">⚖️ ACM Code of Ethics</div>
+      <div class="cb">Computing professionals shall contribute to society and human well-being, avoid harm, be honest, act fairly, and respect privacy. The engineer's equivalent of the Hippocratic Oath.</div>
+    </div>
+    <div class="card">
+      <div class="ct">♿ Accessibility (a11y)</div>
+      <div class="cb">WCAG 2.1 guidelines ensure software works for people with visual, auditory, motor, and cognitive disabilities. Accessibility is a civil right, not a nice-to-have feature.</div>
+    </div>
+    <div class="card sky">
+      <div class="ct">🔒 Privacy by Design</div>
+      <div class="cb">Embed privacy into system architecture from the start. Data minimization, purpose limitation, storage limits, user consent, and GDPR/CCPA compliance by default.</div>
+    </div>
+    <div class="card">
+      <div class="ct">🤖 Algorithmic Bias</div>
+      <div class="cb">Machine learning systems can amplify existing societal biases. Fairness, accountability, and transparency are engineering responsibilities — not just ML researcher concerns.</div>
+    </div>
+    <div class="card lime">
+      <div class="ct">🌍 Environmental Impact</div>
+      <div class="cb">Data centers consume ~1–2% of global electricity. Green software engineering — efficient algorithms, optimal resource use, renewable energy sourcing — is an engineering imperative.</div>
+    </div>
+    <div class="card">
+      <div class="ct">🛡 Responsible Disclosure</div>
+      <div class="cb">When vulnerabilities are discovered, responsible disclosure gives vendors time to patch before public release. Bug bounty programs and CVE processes institutionalize this practice.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ 25 CLOSING ════════════ -->
+<div class="slide" id="s25">
+  <div class="slide-cat">Closing</div>
+  <div class="slide-num">25 / 25</div>
+  <div class="overline">What we covered</div>
+  <div class="hero" style="font-size:clamp(2rem,4vw,3.5rem);text-align:center;margin-bottom:16px;">
+    The <span class="hl">Engineer's</span><br><span class="hl2">Compass</span>
+  </div>
+  <div class="div" style="margin:0 auto 24px;"></div>
+  <div class="pills" style="margin-bottom:28px;">
+    <div class="pill">SDLC</div>
+    <div class="pill">OOP & FP</div>
+    <div class="pill">SOLID Principles</div>
+    <div class="pill">Design Patterns</div>
+    <div class="pill">Clean Code</div>
+    <div class="pill">Architecture Styles</div>
+    <div class="pill">Version Control</div>
+    <div class="pill">Testing Pyramid</div>
+    <div class="pill">CI/CD Pipelines</div>
+    <div class="pill">Data Structures</div>
+    <div class="pill">API Design</div>
+    <div class="pill">Database Paradigms</div>
+    <div class="pill">Security Engineering</div>
+    <div class="pill">Concurrency</div>
+    <div class="pill">System Design</div>
+    <div class="pill">DDD</div>
+    <div class="pill">Refactoring</div>
+    <div class="pill">Docs as Code</div>
+    <div class="pill">Emerging Paradigms</div>
+    <div class="pill">Ethics</div>
+  </div>
+  <div class="quote" style="max-width:780px;">
+    <p>"Any fool can write code that a computer can understand. Good programmers write code that humans can understand."</p>
+    <cite>— MARTIN FOWLER, Refactoring (2018)</cite>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<!-- Nav -->
+<div class="nav">
+  <button class="nbtn" onclick="go(-1)">←</button>
+  <div class="ndots" id="dots"></div>
+  <button class="nbtn" onclick="go(1)">→</button>
+</div>
+<div class="keyhelp">← → Keys · Swipe</div>
+
+<script>
+const TOTAL = 25;
+let cur = 1;
+
+// Build dots
+const dotContainer = document.getElementById('dots');
+for (let i = 1; i <= TOTAL; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 1 ? ' on' : '');
+  d.onclick = () => goTo(i);
+  dotContainer.appendChild(d);
+}
+
+function updateUI() {
+  document.querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('on', i+1===cur));
+  document.getElementById('progress').style.width = (cur/TOTAL*100)+'%';
+}
+
+function goTo(n) {
+  if (n < 1 || n > TOTAL) return;
+  const prev = document.getElementById('s'+cur);
+  prev.classList.remove('active');
+  prev.classList.add('out');
+  setTimeout(() => prev.classList.remove('out'), 450);
+  cur = n;
+  document.getElementById('s'+cur).classList.add('active');
+  updateUI();
+}
+
+function go(d) { goTo(cur + d); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   go(-1);
+});
+
+let tx = 0;
+document.addEventListener('touchstart', e => tx = e.touches[0].clientX, {passive:true});
+document.addEventListener('touchend',   e => { const dx = e.changedTouches[0].clientX-tx; if(Math.abs(dx)>50) go(dx<0?1:-1); }, {passive:true});
+
+updateUI();
+</script>
+</body>
+</html>
